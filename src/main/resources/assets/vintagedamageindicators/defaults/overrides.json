@@ -5962,7 +5962,7 @@
     "since": 1
   },
   {
-    "className": "org.fentanylsolutions.uraltezauber.common.entity.EntityDecoy",
+    "className": "industries.angelic.uraltezauber.common.entity.EntityDecoy",
     "displayName": "uraltezauber.decoy",
     "appendBabyName": false,
     "babyScaleModifier": 0.0,
