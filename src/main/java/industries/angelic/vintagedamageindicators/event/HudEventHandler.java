@@ -46,6 +46,7 @@ import industries.angelic.vintagedamageindicators.client.PreviewRenderPatches;
 import industries.angelic.vintagedamageindicators.client.TargetParticles;
 import industries.angelic.vintagedamageindicators.network.ClientPotionEffectsCache;
 import industries.angelic.vintagedamageindicators.network.EntityPotionEffectsMessage;
+import industries.angelic.vintagedamageindicators.util.MobUtil;
 import industries.angelic.vintagedamageindicators.varinstances.VarInstanceCommon;
 
 public class HudEventHandler extends Gui {
@@ -69,6 +70,8 @@ public class HudEventHandler extends Gui {
     private static final int POTION_TIME_GAP = 2;
     private static final int POTION_TIME_Y = 9;
     private static final int POTION_TIME_COLOR = 0xFFFFFF;
+    private static final int DEBUG_TEXT_GAP = 6;
+    private static final int DEBUG_TEXT_COLOR = 0xAAAAAA;
     private static final ResourceLocation POTION_LEFT_TEXTURE = new ResourceLocation(
         VintageDamageIndicators.MODID,
         "textures/gui/potion_left.png");
@@ -333,6 +336,7 @@ public class HudEventHandler extends Gui {
         drawName(minecraft.fontRenderer, resolveHudName(target));
         drawHealthText(minecraft.fontRenderer, target);
         drawPotionStrip(minecraft, minecraft.fontRenderer, potionStrip);
+        drawDebugModName(minecraft.fontRenderer, target, potionStrip);
 
         GL11.glPopMatrix();
         if (DASHBOARD) {
@@ -596,6 +600,17 @@ public class HudEventHandler extends Gui {
                 drawX += POTION_ENTRY_GAP;
             }
         }
+    }
+
+    /** Debug mode only: the mob's mod, under the potion strip, or under the health bar without one. */
+    private void drawDebugModName(FontRenderer fontRenderer, EntityLivingBase target, PotionStripData potionStrip) {
+        if (!VintageDamageIndicators.DEBUG_MODE && !Config.debugMode) {
+            return;
+        }
+        int y = potionStrip.entries.isEmpty() ? HEALTH_BAR_Y + HEALTH_BAR_HEIGHT + DEBUG_TEXT_GAP + 2
+            : POTION_PANEL_Y + POTION_PANEL_HEIGHT + DEBUG_TEXT_GAP;
+        fontRenderer.drawStringWithShadow(MobUtil.getModName(target.getClass()), HEALTH_BAR_X, y, DEBUG_TEXT_COLOR);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void drawStandaloneTexture(int x, int y, int width, int height) {
