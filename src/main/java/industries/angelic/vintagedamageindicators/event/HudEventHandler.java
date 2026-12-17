@@ -332,7 +332,7 @@ public class HudEventHandler extends Gui {
         HudPreviewParticles.render(target, minecraft.fontRenderer, resolution.getScaleFactor());
         drawFrame(minecraft);
         drawMobTypeIcon(minecraft, mobType);
-        drawHealthBar(minecraft, target);
+        drawHealthBar(minecraft, target, mobType);
         drawName(minecraft.fontRenderer, resolveHudName(target));
         drawHealthText(minecraft.fontRenderer, target);
         drawPotionStrip(minecraft, minecraft.fontRenderer, potionStrip);
@@ -447,12 +447,12 @@ public class HudEventHandler extends Gui {
         GL11.glDisable(GL11.GL_BLEND);
     }
 
-    private void drawHealthBar(Minecraft minecraft, EntityLivingBase target) {
+    private void drawHealthBar(Minecraft minecraft, EntityLivingBase target, MobTypes mobType) {
         float health = Math.max(0.0F, Math.min(target.getHealth(), target.getMaxHealth()));
         float maxHealth = Math.max(target.getMaxHealth(), 0.0F);
         float ratio = maxHealth <= 0.0F ? 0.0F : health / maxHealth;
         int currentWidth = Math.round(HEALTH_BAR_WIDTH * ratio);
-        int healthBarV = Config.colorblindHealthBar ? 36 : 0;
+        int healthBarV = HudPreviewMath.healthBarV(mobType);
 
         minecraft.getTextureManager()
             .bindTexture(

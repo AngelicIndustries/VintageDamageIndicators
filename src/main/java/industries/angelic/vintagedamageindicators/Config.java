@@ -61,6 +61,7 @@ public class Config {
     public static boolean hudIndicatorEnabled = true;
     public static float maxDistance = 100;
     public static boolean colorblindHealthBar = false;
+    public static boolean bossHealthBar = true;
     public static boolean healthDecimals = true;
     public static boolean healthSeparator = true;
     public static int hudLingerTime = 30;
@@ -243,6 +244,11 @@ public class Config {
                 Categories.hudIndicator,
                 colorblindHealthBar,
                 "Whether health appears with a more visible yellow/black scheme.");
+            bossHealthBar = config.getBoolean(
+                "bossHealthBar",
+                Categories.hudIndicator,
+                bossHealthBar,
+                "Whether bosses have a purple health bar like the vanilla boss bar. Ignored when colorblindHealthBar is on.");
             healthDecimals = config.getBoolean(
                 "healthDecimals",
                 Categories.hudIndicator,

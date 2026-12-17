@@ -5,6 +5,7 @@ import java.lang.reflect.Method;
 import net.minecraft.entity.EntityLivingBase;
 
 import industries.angelic.vintagedamageindicators.Config;
+import industries.angelic.vintagedamageindicators.MobTypes;
 import industries.angelic.vintagedamageindicators.varinstances.VarInstanceCommon;
 
 public final class HudPreviewMath {
@@ -28,6 +29,8 @@ public final class HudPreviewMath {
     public static final int HEALTH_BAR_HEIGHT = 18;
     public static final int NAME_CENTER_X = 139;
     public static final int NAME_Y = 7;
+    public static final int HEALTH_BAR_V_COLORBLIND = 36;
+    public static final int HEALTH_BAR_V_BOSS = 72;
     public static final float NAME_MAX_WIDTH = 113.0F;
     public static final int HEALTH_TEXT_CENTER_X = 136;
     public static final int HEALTH_TEXT_Y = 30;
@@ -44,6 +47,14 @@ public final class HudPreviewMath {
     public static final float FIT_CHILD_SCALE = 0.6F;
 
     private HudPreviewMath() {}
+
+    /** Texture row of the health bar fill; the background is the next HEALTH_BAR_HEIGHT rows. */
+    public static int healthBarV(MobTypes mobType) {
+        if (Config.colorblindHealthBar) {
+            return HEALTH_BAR_V_COLORBLIND;
+        }
+        return Config.bossHealthBar && mobType == MobTypes.BOSS ? HEALTH_BAR_V_BOSS : 0;
+    }
 
     public static PreviewSettings resolvePreviewSettings(EntityLivingBase target,
         VarInstanceCommon.EntityOverride override) {

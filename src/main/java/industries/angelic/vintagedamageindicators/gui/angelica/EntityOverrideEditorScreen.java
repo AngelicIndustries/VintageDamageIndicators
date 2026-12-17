@@ -882,7 +882,7 @@ public final class EntityOverrideEditorScreen extends GuiScreen {
         }
         drawPreviewFrame(minecraft);
         drawMobTypeIcon(minecraft, mobType);
-        drawHealthBar(minecraft, entity);
+        drawHealthBar(minecraft, entity, mobType);
         drawPreviewName(minecraft.fontRenderer, this.state.getPreviewName(entity));
         drawHealthText(minecraft.fontRenderer, entity);
 
@@ -942,12 +942,12 @@ public final class EntityOverrideEditorScreen extends GuiScreen {
         GL11.glDisable(GL11.GL_BLEND);
     }
 
-    private void drawHealthBar(Minecraft minecraft, EntityLivingBase entity) {
+    private void drawHealthBar(Minecraft minecraft, EntityLivingBase entity, MobTypes mobType) {
         float health = entity == null ? 0.0F : Math.max(0.0F, Math.min(entity.getHealth(), entity.getMaxHealth()));
         float maxHealth = entity == null ? 0.0F : Math.max(entity.getMaxHealth(), 0.0F);
         float ratio = maxHealth <= 0.0F ? 0.0F : health / maxHealth;
         int currentWidth = Math.round(HudPreviewMath.HEALTH_BAR_WIDTH * ratio);
-        int healthBarV = Config.colorblindHealthBar ? 36 : 0;
+        int healthBarV = HudPreviewMath.healthBarV(mobType);
 
         minecraft.getTextureManager()
             .bindTexture(HEALTH_TEXTURE);
