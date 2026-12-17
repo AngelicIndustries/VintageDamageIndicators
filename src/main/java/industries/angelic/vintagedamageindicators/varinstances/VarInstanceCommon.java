@@ -207,6 +207,12 @@ public class VarInstanceCommon {
         public int layout;
         /** The defaults revision that first shipped this entry (Config.addNewDefaults); missing on the others. */
         public Integer since;
+        /**
+         * For a default that changes the type an older default gave: that older type. A player's entry still on it
+         * is moved to the new type once (Config.addNewDefaults); one they changed is left alone. Not kept in their
+         * file.
+         */
+        public String replacesType;
 
         public EntityOverride() {
             this.type = MobTypes.UNKNOWN;
@@ -258,6 +264,7 @@ public class VarInstanceCommon {
             copy.enable = enable;
             copy.layout = layout;
             copy.since = since;
+            copy.replacesType = replacesType;
             return copy;
         }
 

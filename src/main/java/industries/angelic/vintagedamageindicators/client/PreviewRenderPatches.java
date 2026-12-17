@@ -23,6 +23,7 @@ import org.lwjgl.opengl.GL12;
 
 import cpw.mods.fml.common.Loader;
 import industries.angelic.vintagedamageindicators.VintageDamageIndicators;
+import industries.angelic.vintagedamageindicators.compat.MowziesMobsCompat;
 
 /**
  * Entity-specific pre/post render patches for HUD preview rendering. Mod-specific patches are gated behind
@@ -146,11 +147,11 @@ public final class PreviewRenderPatches {
     public static boolean isHudSuppressed(EntityLivingBase entity) {
         if (!initialized) init();
 
-        if (twilightForestLoaded) {
-            return TwilightForestBridge.isHudSuppressed(entity);
+        if (twilightForestLoaded && TwilightForestBridge.isHudSuppressed(entity)) {
+            return true;
         }
 
-        return false;
+        return MowziesMobsCompat.isHudSuppressed(entity);
     }
 
     /**

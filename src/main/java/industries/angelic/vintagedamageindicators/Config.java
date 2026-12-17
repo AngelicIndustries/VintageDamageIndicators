@@ -13,9 +13,9 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
@@ -520,7 +520,8 @@ public class Config {
             VintageDamageIndicators.LOG
                 .info("Dropped entity override sizes and offsets made for the old preview layout; mobs are now fitted");
         }
-        if (addNewDefaults(fresh) || upgraded) {
+        // A fresh file is saved once too, which drops the defaults' replacesType from it
+        if (addNewDefaults(fresh) || upgraded || fresh) {
             saveEntityOverrides();
         }
     }
@@ -547,26 +548,40 @@ public class Config {
             "Which of VDI's default type overrides overrides.json was last given. Ones added by later versions are added once. Leave it as it is.");
         int revision = fresh ? shipped : given.getInt();
         int added = 0;
+        int retyped = 0;
         if (revision < shipped) {
-            Set<String> present = new HashSet<>();
+            Map<String, VarInstanceCommon.EntityOverride> present = new HashMap<>();
             for (VarInstanceCommon.EntityOverride override : entityOverrides) {
-                present.add(override.className);
+                present.put(override.className, override);
             }
             for (VarInstanceCommon.EntityOverride entry : defaults) {
-                if (entry.since != null && entry.since > revision && present.add(entry.className)) {
+                if (entry.since == null || entry.since <= revision) {
+                    continue;
+                }
+                VarInstanceCommon.EntityOverride existing = present.get(entry.className);
+                if (existing == null) {
+                    present.put(entry.className, entry);
                     entityOverrides.add(entry);
                     added++;
-                }
+                } else if (entry.replacesType != null && existing.type != null
+                    && existing.type.name()
+                        .equals(entry.replacesType)) {
+                            existing.type = entry.type;
+                            retyped++;
+                        }
             }
             if (added > 0) {
                 VintageDamageIndicators.LOG.info("Added {} new default type overrides", added);
+            }
+            if (retyped > 0) {
+                VintageDamageIndicators.LOG.info("Moved {} type overrides to their new default type", retyped);
             }
         }
         if (given.getInt() < shipped) {
             given.set(shipped);
             config.save();
         }
-        return added > 0;
+        return added > 0 || retyped > 0;
     }
 
     private static List<VarInstanceCommon.EntityOverride> readDefaultOverrides() {
@@ -620,6 +635,10 @@ public class Config {
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
             VintageDamageIndicators.LOG.warn("Could not create config directory: {}", parent.getAbsolutePath());
             return;
+        }
+        for (VarInstanceCommon.EntityOverride override : entityOverrides) {
+            // Only the shipped defaults need it, to move an entry still on an older default type
+            override.replacesType = null;
         }
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(overridesFile), StandardCharsets.UTF_8)) {
             OVERRIDES_GSON.toJson(entityOverrides, writer);

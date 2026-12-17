@@ -41,6 +41,7 @@ import industries.angelic.vintagedamageindicators.client.HudIndicatorState;
 import industries.angelic.vintagedamageindicators.client.HudOverlayLayout;
 import industries.angelic.vintagedamageindicators.client.HudPreviewMath;
 import industries.angelic.vintagedamageindicators.client.HudPreviewParticles;
+import industries.angelic.vintagedamageindicators.client.MobAllegiance;
 import industries.angelic.vintagedamageindicators.client.PotionIconRenderer;
 import industries.angelic.vintagedamageindicators.client.PreviewRenderPatches;
 import industries.angelic.vintagedamageindicators.client.TargetParticles;
@@ -190,7 +191,8 @@ public class HudEventHandler extends Gui {
     private void updateTargetState(float partialTicks) {
         HudIndicatorState state = VintageDamageIndicators.varInstanceClient.hudIndicatorState;
         EntityLivingBase currentTarget = state.getTargetEntity();
-        if (currentTarget != null && (!isHudEnabledFor(currentTarget) || isHiddenInvisiblePlayer(currentTarget))) {
+        if (currentTarget != null && (!isHudEnabledFor(currentTarget) || isHiddenInvisiblePlayer(currentTarget)
+            || PreviewRenderPatches.isHudSuppressed(currentTarget))) {
             state.clearTarget();
         }
         EntityLivingBase target = findTarget(Config.maxDistance, partialTicks);
@@ -331,7 +333,7 @@ public class HudEventHandler extends Gui {
         drawEntityPreview(target, mobType, onlyParticles);
         HudPreviewParticles.render(target, minecraft.fontRenderer, resolution.getScaleFactor());
         drawFrame(minecraft);
-        drawMobTypeIcon(minecraft, mobType);
+        drawMobTypeIcon(minecraft, mobType, MobAllegiance.isOnViewersSide(target, minecraft.thePlayer));
         drawHealthBar(minecraft, target, mobType);
         drawName(minecraft.fontRenderer, resolveHudName(target));
         drawHealthText(minecraft.fontRenderer, target);
@@ -430,9 +432,9 @@ public class HudEventHandler extends Gui {
         return registryName == null || !trimmed.equals(registryName);
     }
 
-    private void drawMobTypeIcon(Minecraft minecraft, MobTypes mobType) {
+    private void drawMobTypeIcon(Minecraft minecraft, MobTypes mobType, boolean onViewersSide) {
         minecraft.getTextureManager()
-            .bindTexture(mobType.getTexture());
+            .bindTexture(onViewersSide ? mobType.getFriendlyTexture() : mobType.getTexture());
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         Gui.func_146110_a(

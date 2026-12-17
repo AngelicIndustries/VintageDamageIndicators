@@ -5,7 +5,9 @@ import java.util.Locale;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureAttribute;
 import net.minecraft.entity.boss.IBossDisplayData;
+import net.minecraft.entity.monster.EntityBlaze;
 import net.minecraft.entity.monster.EntityGolem;
+import net.minecraft.entity.monster.EntityWitch;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.passive.EntityAmbientCreature;
 import net.minecraft.entity.passive.EntityAnimal;
@@ -14,33 +16,45 @@ import net.minecraft.entity.passive.EntityWaterMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 
+import industries.angelic.vintagedamageindicators.compat.AetherCompat;
 import industries.angelic.vintagedamageindicators.varinstances.VarInstanceCommon;
 
 public enum MobTypes {
 
-    PLAYER,
-    UNDEAD,
-    UNDEAD_ANIMAL,
-    ANIMAL,
-    WATER_ANIMAL,
-    AMBIENT,
-    MONSTER,
-    WATER_MONSTER,
-    ARTHROPOD,
-    ARTHROPOD_MONSTER,
-    WATER_ARTHROPOD,
-    GOLEM,
-    MONSTER_GOLEM,
-    VILLAGER,
-    ILLAGER,
-    UNKNOWN,
-    BOSS;
+    PLAYER(false),
+    UNDEAD(true),
+    UNDEAD_ANIMAL(false),
+    ANIMAL(false),
+    WATER_ANIMAL(false),
+    AMBIENT(false),
+    MONSTER(true),
+    WATER_MONSTER(true),
+    ARTHROPOD(false),
+    ARTHROPOD_MONSTER(true),
+    WATER_ARTHROPOD(false),
+    GOLEM(false),
+    MONSTER_GOLEM(true),
+    PLANT(false),
+    PLANT_MONSTER(true),
+    ELEMENTAL(true),
+    VILLAGER(false),
+    HOSTILE_HUMAN(true),
+    ILLAGER(true),
+    UNKNOWN(false),
+    BOSS(true);
 
+    private static final String TEXTURE_PATH = "vintagedamageindicators:textures/gui/mob_types/";
+
+    private final boolean hostile;
     private final ResourceLocation texture;
+    private final ResourceLocation friendlyTexture;
 
-    MobTypes() {
-        texture = new ResourceLocation(
-            "vintagedamageindicators:textures/gui/mob_types/" + name().toLowerCase(Locale.ROOT) + ".png");
+    MobTypes(boolean hostile) {
+        this.hostile = hostile;
+        String name = name().toLowerCase(Locale.ROOT);
+        texture = new ResourceLocation(TEXTURE_PATH + name + ".png");
+        // A hostile type's icon is red; on the viewer's side it shows the same icon in green
+        friendlyTexture = hostile ? new ResourceLocation(TEXTURE_PATH + name + "_friendly.png") : texture;
     }
 
     public static MobTypes getTypeFor(EntityLivingBase entity) {
@@ -55,7 +69,7 @@ public enum MobTypes {
         if (entity instanceof EntityPlayer) {
             return PLAYER;
         }
-        if (entity instanceof IBossDisplayData) {
+        if (entity instanceof IBossDisplayData || AetherCompat.isBoss(entity)) {
             return BOSS;
         }
         if (entity instanceof EntityVillager) {
@@ -77,6 +91,12 @@ public enum MobTypes {
 
         if (creatureAttribute == EnumCreatureAttribute.UNDEAD) {
             return hostile ? UNDEAD : UNDEAD_ANIMAL;
+        }
+        if (entity instanceof EntityBlaze) {
+            return ELEMENTAL;
+        }
+        if (entity instanceof EntityWitch) {
+            return HOSTILE_HUMAN;
         }
         if (creatureAttribute == EnumCreatureAttribute.ARTHROPOD) {
             if (water) {
@@ -111,7 +131,16 @@ public enum MobTypes {
             || className.contains("ravager");
     }
 
+    public boolean isHostile() {
+        return hostile;
+    }
+
     public ResourceLocation getTexture() {
         return texture;
+    }
+
+    /** The icon for a mob of this type on the viewer's side: green, the same shape. */
+    public ResourceLocation getFriendlyTexture() {
+        return friendlyTexture;
     }
 }
