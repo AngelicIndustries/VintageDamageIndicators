@@ -51,6 +51,7 @@ dependencies {
 
     // Content mods
     compileOnly("org.fentanylsolutions.eyesintheshadows:EyesInTheShadows:0.0.3")
+    compileOnly("industries.angelic.nimblespiders:NimbleSpiders:841623a-snapshot:dev")
     compileOnly(rfg.deobf("curse.maven:special-mobs-59968:7581890"))
     //runtimeOnlyNonPublishable(rfg.deobf("curse.maven:hardcore-ender-expansion-228015:2316923"))
     //runtimeOnlyNonPublishable(rfg.deobf("curse.maven:wild-mobs-mod-255711:2727879"))

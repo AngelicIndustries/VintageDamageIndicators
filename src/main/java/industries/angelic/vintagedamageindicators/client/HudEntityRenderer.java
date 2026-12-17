@@ -26,6 +26,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
 import industries.angelic.vintagedamageindicators.VintageDamageIndicators;
+import industries.angelic.vintagedamageindicators.compat.NimbleSpidersCompat;
 
 public final class HudEntityRenderer {
 
@@ -255,6 +256,7 @@ public final class HudEntityRenderer {
         boolean noWorld = minecraft.theWorld == null;
         PreviewRenderPatches.PatchState patchState = PreviewRenderPatches.applyPatches(entity, noWorld);
         GL11.glDisable(GL11.GL_CULL_FACE);
+        NimbleSpidersCompat.beginUprightRender();
         try {
             renderManager.livingPlayer = entity;
             if (!RENDER_FAILED_CLASSES.contains(entity.getClass())) {
@@ -272,6 +274,7 @@ public final class HudEntityRenderer {
                     .getName(),
                 e);
         } finally {
+            NimbleSpidersCompat.endUprightRender();
             GL11.glEnable(GL11.GL_CULL_FACE);
             BossStatus.healthScale = oldBossHealthScale;
             BossStatus.statusBarTime = oldBossStatusBarTime;
