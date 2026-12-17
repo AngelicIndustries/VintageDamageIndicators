@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.shader.Framebuffer;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.boss.EntityWither;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
@@ -95,6 +96,22 @@ public final class PreviewFit {
     }
 
     private static Bounds measure(EntityLivingBase entity, float yaw, float pitch, float roll) {
+        // A spawning wither draws smaller until its charge runs out, so it's measured at its full size
+        int witherInvulTime = 0;
+        if (entity instanceof EntityWither wither) {
+            witherInvulTime = wither.func_82212_n();
+            wither.func_82215_s(0);
+        }
+        try {
+            return measureAsDrawn(entity, yaw, pitch, roll);
+        } finally {
+            if (entity instanceof EntityWither wither) {
+                wither.func_82215_s(witherInvulTime);
+            }
+        }
+    }
+
+    private static Bounds measureAsDrawn(EntityLivingBase entity, float yaw, float pitch, float roll) {
         float scale = MEASURE_PIXELS / Math.max(0.5F, Math.max(entity.width, entity.height));
         // A model much bigger than its hitbox runs off the edge, so it's drawn smaller until it fits
         for (int attempt = 0; attempt < 3; attempt++) {
