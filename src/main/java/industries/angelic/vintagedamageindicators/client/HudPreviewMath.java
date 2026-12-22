@@ -50,10 +50,14 @@ public final class HudPreviewMath {
 
     /** Texture row of the health bar fill; the background is the next HEALTH_BAR_HEIGHT rows. */
     public static int healthBarV(MobTypes mobType) {
+        return healthBarV(mobType == MobTypes.BOSS);
+    }
+
+    static int healthBarV(boolean boss) {
         if (Config.colorblindHealthBar) {
             return HEALTH_BAR_V_COLORBLIND;
         }
-        return Config.bossHealthBar && mobType == MobTypes.BOSS ? HEALTH_BAR_V_BOSS : 0;
+        return Config.bossHealthBar && boss ? HEALTH_BAR_V_BOSS : 0;
     }
 
     public static PreviewSettings resolvePreviewSettings(EntityLivingBase target,

@@ -45,16 +45,17 @@ public enum MobTypes {
 
     private static final String TEXTURE_PATH = "vintagedamageindicators:textures/gui/mob_types/";
 
+    private final String id;
     private final boolean hostile;
     private final ResourceLocation texture;
     private final ResourceLocation friendlyTexture;
 
     MobTypes(boolean hostile) {
         this.hostile = hostile;
-        String name = name().toLowerCase(Locale.ROOT);
-        texture = new ResourceLocation(TEXTURE_PATH + name + ".png");
+        id = name().toLowerCase(Locale.ROOT);
+        texture = new ResourceLocation(TEXTURE_PATH + id + ".png");
         // A hostile type's icon is red; on the viewer's side it shows the same icon in green
-        friendlyTexture = hostile ? new ResourceLocation(TEXTURE_PATH + name + "_friendly.png") : texture;
+        friendlyTexture = hostile ? new ResourceLocation(TEXTURE_PATH + id + "_friendly.png") : texture;
     }
 
     public static MobTypes getTypeFor(EntityLivingBase entity) {
@@ -129,6 +130,10 @@ public enum MobTypes {
             || className.contains("vindicator")
             || className.contains("illusioner")
             || className.contains("ravager");
+    }
+
+    public String getId() {
+        return id;
     }
 
     public boolean isHostile() {

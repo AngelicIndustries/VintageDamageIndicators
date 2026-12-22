@@ -21,9 +21,11 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 import industries.angelic.vintagedamageindicators.Config;
-import industries.angelic.vintagedamageindicators.MobTypes;
 import industries.angelic.vintagedamageindicators.VintageDamageIndicators;
+import industries.angelic.vintagedamageindicators.api.HudStyle;
+import industries.angelic.vintagedamageindicators.api.HudStyles;
 import industries.angelic.vintagedamageindicators.client.HudEntityRenderer;
+import industries.angelic.vintagedamageindicators.client.HudPanel;
 import industries.angelic.vintagedamageindicators.client.HudPreviewMath;
 import industries.angelic.vintagedamageindicators.client.HudPreviewWorld;
 import industries.angelic.vintagedamageindicators.client.PotionIconRenderer;
@@ -45,7 +47,6 @@ public class LogoPreviewScreen extends GuiScreen {
     private static final int PANEL_HEIGHT = HudPreviewMath.PANEL_HEIGHT;
     private static final int HEALTH_BAR_X = HudPreviewMath.HEALTH_BAR_X;
     private static final int HEALTH_BAR_Y = HudPreviewMath.HEALTH_BAR_Y;
-    private static final int HEALTH_BAR_WIDTH = HudPreviewMath.HEALTH_BAR_WIDTH;
     private static final int HEALTH_BAR_HEIGHT = HudPreviewMath.HEALTH_BAR_HEIGHT;
     private static final int POTION_PANEL_X = HEALTH_BAR_X - 4;
     private static final int POTION_PANEL_Y = HEALTH_BAR_Y + HEALTH_BAR_HEIGHT + 3;
@@ -60,15 +61,6 @@ public class LogoPreviewScreen extends GuiScreen {
     private static final int POTION_TIME_GAP = 2;
     private static final int POTION_TIME_Y = 9;
     private static final int POTION_TIME_COLOR = 0xFFFFFF;
-    private static final ResourceLocation HUD_BACKGROUND_TEXTURE = new ResourceLocation(
-        VintageDamageIndicators.MODID,
-        "textures/gui/damage_indicator_background.png");
-    private static final ResourceLocation HUD_FRAME_TEXTURE = new ResourceLocation(
-        VintageDamageIndicators.MODID,
-        "textures/gui/damage_indicator.png");
-    private static final ResourceLocation HEALTH_TEXTURE = new ResourceLocation(
-        VintageDamageIndicators.MODID,
-        "textures/gui/damage_indicator_health.png");
     private static final ResourceLocation POTION_LEFT_TEXTURE = new ResourceLocation(
         VintageDamageIndicators.MODID,
         "textures/gui/potion_left.png");
@@ -133,12 +125,11 @@ public class LogoPreviewScreen extends GuiScreen {
         int hudWidth = Math.max(PANEL_WIDTH, POTION_PANEL_X + potionStripWidth);
         int x = (this.width - Math.round(hudWidth * PREVIEW_SCALE)) / 2;
         int y = (this.height - Math.round(PANEL_HEIGHT * PREVIEW_SCALE)) / 2;
-        MobTypes mobType = MobTypes.getTypeFor(entity);
 
         GL11.glPushMatrix();
         GL11.glTranslatef(x, y, 0.0F);
         GL11.glScalef(PREVIEW_SCALE, PREVIEW_SCALE, 1.0F);
-        drawHudPreview(minecraft, this.fontRendererObj, entity, mobType);
+        drawHudPreview(minecraft, this.fontRendererObj, entity);
         GL11.glPopMatrix();
 
         drawCenteredString(this.fontRendererObj, "ESC to return", this.width / 2, this.height - 14, 0xE0E0E0);
@@ -201,27 +192,14 @@ public class LogoPreviewScreen extends GuiScreen {
         entity.setPosition(0.0D, 0.0D, 0.0D);
     }
 
-    private void drawHudPreview(Minecraft minecraft, FontRenderer fontRenderer, EntityLivingBase entity,
-        MobTypes mobType) {
-        drawBackground(minecraft);
+    private void drawHudPreview(Minecraft minecraft, FontRenderer fontRenderer, EntityLivingBase entity) {
+        HudStyle style = HudStyles.resolve(entity);
+        HudPanel.background(this, style);
         drawEntityPreview(entity);
-        drawFrame(minecraft);
-        drawMobTypeIcon(minecraft, mobType);
-        drawHealthBar(minecraft);
+        HudPanel.foreground(this, style, false, PREVIEW_HEALTH_CURRENT / PREVIEW_HEALTH_MAX);
         drawName(fontRenderer);
         drawHealthText(fontRenderer);
         drawPotionStrip(minecraft, fontRenderer);
-    }
-
-    private void drawBackground(Minecraft minecraft) {
-        minecraft.getTextureManager()
-            .bindTexture(HUD_BACKGROUND_TEXTURE);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, Config.hudIndicatorBackgroundOpacity);
-        drawTexturedModalRect(0, 0, 0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(GL11.GL_BLEND);
     }
 
     private void drawEntityPreview(EntityLivingBase entity) {
@@ -235,53 +213,6 @@ public class LogoPreviewScreen extends GuiScreen {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
-    }
-
-    private void drawFrame(Minecraft minecraft) {
-        minecraft.getTextureManager()
-            .bindTexture(HUD_FRAME_TEXTURE);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        drawTexturedModalRect(0, 0, 0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-        GL11.glDisable(GL11.GL_BLEND);
-    }
-
-    private void drawMobTypeIcon(Minecraft minecraft, MobTypes mobType) {
-        minecraft.getTextureManager()
-            .bindTexture(mobType.getTexture());
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        Gui.func_146110_a(
-            HudPreviewMath.ICON_X,
-            HudPreviewMath.ICON_Y,
-            0.0F,
-            0.0F,
-            HudPreviewMath.ICON_SIZE,
-            HudPreviewMath.ICON_SIZE,
-            (float) HudPreviewMath.ICON_SIZE,
-            (float) HudPreviewMath.ICON_SIZE);
-        GL11.glDisable(GL11.GL_BLEND);
-    }
-
-    private void drawHealthBar(Minecraft minecraft) {
-        float maxHealth = Math.max(PREVIEW_HEALTH_MAX, 0.01F);
-        float health = Math.max(0.0F, Math.min(PREVIEW_HEALTH_CURRENT, maxHealth));
-        float ratio = health / maxHealth;
-        int currentWidth = Math.round(HEALTH_BAR_WIDTH * ratio);
-        int healthBarV = Config.colorblindHealthBar ? 36 : 0;
-
-        minecraft.getTextureManager()
-            .bindTexture(HEALTH_TEXTURE);
-        drawTexturedModalRect(
-            HEALTH_BAR_X,
-            HEALTH_BAR_Y,
-            0,
-            healthBarV + HEALTH_BAR_HEIGHT,
-            HEALTH_BAR_WIDTH,
-            HEALTH_BAR_HEIGHT);
-        if (currentWidth > 0) {
-            drawTexturedModalRect(HEALTH_BAR_X, HEALTH_BAR_Y, 0, healthBarV, currentWidth, HEALTH_BAR_HEIGHT);
-        }
     }
 
     private void drawName(FontRenderer fontRenderer) {

@@ -18,7 +18,6 @@ import java.util.Set;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -26,7 +25,6 @@ import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityZombie;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -42,7 +40,10 @@ import industries.angelic.angellib.gui.sodiumgui.SodiumGuiScrollState;
 import industries.angelic.vintagedamageindicators.Config;
 import industries.angelic.vintagedamageindicators.MobTypes;
 import industries.angelic.vintagedamageindicators.VintageDamageIndicators;
+import industries.angelic.vintagedamageindicators.api.HudStyle;
+import industries.angelic.vintagedamageindicators.api.HudStyles;
 import industries.angelic.vintagedamageindicators.client.HudEntityRenderer;
+import industries.angelic.vintagedamageindicators.client.HudPanel;
 import industries.angelic.vintagedamageindicators.client.HudPreviewMath;
 import industries.angelic.vintagedamageindicators.client.HudPreviewWorld;
 import industries.angelic.vintagedamageindicators.client.PreviewEntityFactory;
@@ -84,16 +85,6 @@ public final class EntityOverrideEditorScreen extends GuiScreen {
     private static final int GRID_FAILED_COLOR = 0xFFC04040;
     private static final int GRID_HIDDEN_COLOR = 0xA0000000;
     private static final String CHECK_REPORT = "config/vintagedamageindicators/preview-check.txt";
-
-    private static final ResourceLocation BACKGROUND_TEXTURE = new ResourceLocation(
-        VintageDamageIndicators.MODID,
-        "textures/gui/damage_indicator_background.png");
-    private static final ResourceLocation FRAME_TEXTURE = new ResourceLocation(
-        VintageDamageIndicators.MODID,
-        "textures/gui/damage_indicator.png");
-    private static final ResourceLocation HEALTH_TEXTURE = new ResourceLocation(
-        VintageDamageIndicators.MODID,
-        "textures/gui/damage_indicator_health.png");
 
     private final GuiScreen parentScreen;
     private final EditorState state;
@@ -864,9 +855,9 @@ public final class EntityOverrideEditorScreen extends GuiScreen {
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityLivingBase entity = this.state.getPreviewEntity();
         VarInstanceCommon.EntityOverride override = this.state.getPreviewOverride();
-        MobTypes mobType = this.state.getPreviewMobType(entity);
+        HudStyle style = HudStyles.resolve(entity, this.state.getPreviewMobType(entity));
 
-        drawPreviewBackground(minecraft);
+        drawPreviewBackground(minecraft, style);
         if (entity != null) {
             HudPreviewMath.PreviewSettings preview = HudPreviewMath
                 .resolvePreviewSettings(entity, override, this.state.previewYaw, this.state.previewPitch);
@@ -880,18 +871,16 @@ public final class EntityOverrideEditorScreen extends GuiScreen {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
         }
-        drawPreviewFrame(minecraft);
-        drawMobTypeIcon(minecraft, mobType);
-        drawHealthBar(minecraft, entity, mobType);
+        HudPanel.foreground(this, style, false, HudPanel.healthRatio(entity));
         drawPreviewName(minecraft.fontRenderer, this.state.getPreviewName(entity));
         drawHealthText(minecraft.fontRenderer, entity);
 
         GL11.glPopMatrix();
     }
 
-    private void drawPreviewBackground(Minecraft minecraft) {
+    private void drawPreviewBackground(Minecraft minecraft, HudStyle style) {
         minecraft.getTextureManager()
-            .bindTexture(BACKGROUND_TEXTURE);
+            .bindTexture(style.getBackground());
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
@@ -914,59 +903,6 @@ public final class EntityOverrideEditorScreen extends GuiScreen {
             NAME_UNDERLAY_X + NAME_UNDERLAY_WIDTH,
             NAME_UNDERLAY_Y + NAME_UNDERLAY_HEIGHT,
             color);
-    }
-
-    private void drawPreviewFrame(Minecraft minecraft) {
-        minecraft.getTextureManager()
-            .bindTexture(FRAME_TEXTURE);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        drawTexturedModalRect(0, 0, 0, 0, HudPreviewMath.PANEL_WIDTH, HudPreviewMath.PANEL_HEIGHT);
-        GL11.glDisable(GL11.GL_BLEND);
-    }
-
-    private void drawMobTypeIcon(Minecraft minecraft, MobTypes mobType) {
-        minecraft.getTextureManager()
-            .bindTexture(mobType.getTexture());
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        Gui.func_146110_a(
-            HudPreviewMath.ICON_X,
-            HudPreviewMath.ICON_Y,
-            0.0F,
-            0.0F,
-            HudPreviewMath.ICON_SIZE,
-            HudPreviewMath.ICON_SIZE,
-            (float) HudPreviewMath.ICON_SIZE,
-            (float) HudPreviewMath.ICON_SIZE);
-        GL11.glDisable(GL11.GL_BLEND);
-    }
-
-    private void drawHealthBar(Minecraft minecraft, EntityLivingBase entity, MobTypes mobType) {
-        float health = entity == null ? 0.0F : Math.max(0.0F, Math.min(entity.getHealth(), entity.getMaxHealth()));
-        float maxHealth = entity == null ? 0.0F : Math.max(entity.getMaxHealth(), 0.0F);
-        float ratio = maxHealth <= 0.0F ? 0.0F : health / maxHealth;
-        int currentWidth = Math.round(HudPreviewMath.HEALTH_BAR_WIDTH * ratio);
-        int healthBarV = HudPreviewMath.healthBarV(mobType);
-
-        minecraft.getTextureManager()
-            .bindTexture(HEALTH_TEXTURE);
-        drawTexturedModalRect(
-            HudPreviewMath.HEALTH_BAR_X,
-            HudPreviewMath.HEALTH_BAR_Y,
-            0,
-            healthBarV + HudPreviewMath.HEALTH_BAR_HEIGHT,
-            HudPreviewMath.HEALTH_BAR_WIDTH,
-            HudPreviewMath.HEALTH_BAR_HEIGHT);
-        if (currentWidth > 0) {
-            drawTexturedModalRect(
-                HudPreviewMath.HEALTH_BAR_X,
-                HudPreviewMath.HEALTH_BAR_Y,
-                0,
-                healthBarV,
-                currentWidth,
-                HudPreviewMath.HEALTH_BAR_HEIGHT);
-        }
     }
 
     private void drawPreviewName(FontRenderer fontRenderer, String name) {

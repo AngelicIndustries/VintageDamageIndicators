@@ -1,11 +1,14 @@
 package industries.angelic.vintagedamageindicators;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import industries.angelic.vintagedamageindicators.api.HudStyles;
 import industries.angelic.vintagedamageindicators.client.DashboardHud;
 import industries.angelic.vintagedamageindicators.command.OpenOverrideEditorCommand;
 import industries.angelic.vintagedamageindicators.event.HudEventHandler;
@@ -28,6 +31,9 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
+        HudStyles.registerReloadListener(
+            (IReloadableResourceManager) Minecraft.getMinecraft()
+                .getResourceManager());
 
         ParticleEventHandler particleEventHandler = new ParticleEventHandler();
         MinecraftForge.EVENT_BUS.register(particleEventHandler);

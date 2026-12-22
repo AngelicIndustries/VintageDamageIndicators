@@ -1,0 +1,9 @@
+{
+  "entities": {
+    "WitherBoss": {
+      "frame": "vintagedamageindicators:textures/gui/wither_frame.png",
+      "fillColor": "#47FFE6",
+      "emptyColor": "#47345E"
+    }
+  }
+}

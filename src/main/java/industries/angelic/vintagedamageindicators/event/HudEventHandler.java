@@ -35,10 +35,13 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import industries.angelic.vintagedamageindicators.Config;
 import industries.angelic.vintagedamageindicators.MobTypes;
 import industries.angelic.vintagedamageindicators.VintageDamageIndicators;
+import industries.angelic.vintagedamageindicators.api.HudStyle;
+import industries.angelic.vintagedamageindicators.api.HudStyles;
 import industries.angelic.vintagedamageindicators.client.DashboardHud;
 import industries.angelic.vintagedamageindicators.client.HudEntityRenderer;
 import industries.angelic.vintagedamageindicators.client.HudIndicatorState;
 import industries.angelic.vintagedamageindicators.client.HudOverlayLayout;
+import industries.angelic.vintagedamageindicators.client.HudPanel;
 import industries.angelic.vintagedamageindicators.client.HudPreviewMath;
 import industries.angelic.vintagedamageindicators.client.HudPreviewParticles;
 import industries.angelic.vintagedamageindicators.client.MobAllegiance;
@@ -53,10 +56,8 @@ import industries.angelic.vintagedamageindicators.varinstances.VarInstanceCommon
 public class HudEventHandler extends Gui {
 
     private static final int PANEL_WIDTH = HudPreviewMath.PANEL_WIDTH;
-    private static final int PANEL_HEIGHT = HudPreviewMath.PANEL_HEIGHT;
     private static final int HEALTH_BAR_X = HudPreviewMath.HEALTH_BAR_X;
     private static final int HEALTH_BAR_Y = HudPreviewMath.HEALTH_BAR_Y;
-    private static final int HEALTH_BAR_WIDTH = HudPreviewMath.HEALTH_BAR_WIDTH;
     private static final int HEALTH_BAR_HEIGHT = HudPreviewMath.HEALTH_BAR_HEIGHT;
     private static final int POTION_PANEL_X = HEALTH_BAR_X - 4;
     private static final int POTION_PANEL_Y = HEALTH_BAR_Y + HEALTH_BAR_HEIGHT + 4;
@@ -329,12 +330,15 @@ public class HudEventHandler extends Gui {
         GL11.glTranslatef(rect.left, rect.top, 0.0F);
         GL11.glScalef(scale, scale, 1.0F);
 
-        drawBackground(minecraft);
-        drawEntityPreview(target, mobType, onlyParticles);
+        HudStyle style = HudStyles.resolve(target, mobType);
+        HudPanel.background(this, style);
+        drawEntityPreview(target, style.getType(), onlyParticles);
         HudPreviewParticles.render(target, minecraft.fontRenderer, resolution.getScaleFactor());
-        drawFrame(minecraft);
-        drawMobTypeIcon(minecraft, mobType, MobAllegiance.isOnViewersSide(target, minecraft.thePlayer));
-        drawHealthBar(minecraft, target, mobType);
+        HudPanel.foreground(
+            this,
+            style,
+            MobAllegiance.isOnViewersSide(target, minecraft.thePlayer),
+            HudPanel.healthRatio(target));
         drawName(minecraft.fontRenderer, resolveHudName(target));
         drawHealthText(minecraft.fontRenderer, target);
         drawPotionStrip(minecraft, minecraft.fontRenderer, potionStrip);
@@ -351,28 +355,7 @@ public class HudEventHandler extends Gui {
         }
     }
 
-    private void drawBackground(Minecraft minecraft) {
-        minecraft.getTextureManager()
-            .bindTexture(
-                new ResourceLocation(VintageDamageIndicators.MODID, "textures/gui/damage_indicator_background.png"));
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, Config.hudIndicatorBackgroundOpacity);
-        drawTexturedModalRect(0, 0, 0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glDisable(GL11.GL_BLEND);
-    }
-
-    private void drawFrame(Minecraft minecraft) {
-        minecraft.getTextureManager()
-            .bindTexture(new ResourceLocation(VintageDamageIndicators.MODID, "textures/gui/damage_indicator.png"));
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        drawTexturedModalRect(0, 0, 0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-        GL11.glDisable(GL11.GL_BLEND);
-    }
-
-    private void drawEntityPreview(EntityLivingBase target, MobTypes mobType, boolean withParticles) {
+    private void drawEntityPreview(EntityLivingBase target, String mobType, boolean withParticles) {
         VarInstanceCommon.EntityOverride override = getEntityOverride(target);
         HudPreviewMath.PreviewSettings preview = HudPreviewMath.resolvePreviewSettings(target, override);
         logPreviewSettings(target, mobType, override, preview);
@@ -430,45 +413,6 @@ public class HudEventHandler extends Gui {
         }
         String registryName = EntityList.getEntityString(target);
         return registryName == null || !trimmed.equals(registryName);
-    }
-
-    private void drawMobTypeIcon(Minecraft minecraft, MobTypes mobType, boolean onViewersSide) {
-        minecraft.getTextureManager()
-            .bindTexture(onViewersSide ? mobType.getFriendlyTexture() : mobType.getTexture());
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        Gui.func_146110_a(
-            HudPreviewMath.ICON_X,
-            HudPreviewMath.ICON_Y,
-            0.0F,
-            0.0F,
-            HudPreviewMath.ICON_SIZE,
-            HudPreviewMath.ICON_SIZE,
-            (float) HudPreviewMath.ICON_SIZE,
-            (float) HudPreviewMath.ICON_SIZE);
-        GL11.glDisable(GL11.GL_BLEND);
-    }
-
-    private void drawHealthBar(Minecraft minecraft, EntityLivingBase target, MobTypes mobType) {
-        float health = Math.max(0.0F, Math.min(target.getHealth(), target.getMaxHealth()));
-        float maxHealth = Math.max(target.getMaxHealth(), 0.0F);
-        float ratio = maxHealth <= 0.0F ? 0.0F : health / maxHealth;
-        int currentWidth = Math.round(HEALTH_BAR_WIDTH * ratio);
-        int healthBarV = HudPreviewMath.healthBarV(mobType);
-
-        minecraft.getTextureManager()
-            .bindTexture(
-                new ResourceLocation(VintageDamageIndicators.MODID, "textures/gui/damage_indicator_health.png"));
-        drawTexturedModalRect(
-            HEALTH_BAR_X,
-            HEALTH_BAR_Y,
-            0,
-            healthBarV + HEALTH_BAR_HEIGHT,
-            HEALTH_BAR_WIDTH,
-            HEALTH_BAR_HEIGHT);
-        if (currentWidth > 0) {
-            drawTexturedModalRect(HEALTH_BAR_X, HEALTH_BAR_Y, 0, healthBarV, currentWidth, HEALTH_BAR_HEIGHT);
-        }
     }
 
     private void drawName(FontRenderer fontRenderer, String name) {
@@ -760,8 +704,8 @@ public class HudEventHandler extends Gui {
         return text;
     }
 
-    private void logPreviewSettings(EntityLivingBase target, MobTypes mobType,
-        VarInstanceCommon.EntityOverride override, HudPreviewMath.PreviewSettings preview) {
+    private void logPreviewSettings(EntityLivingBase target, String mobType, VarInstanceCommon.EntityOverride override,
+        HudPreviewMath.PreviewSettings preview) {
         if (!VintageDamageIndicators.DEBUG_MODE && !Config.debugMode) {
             return;
         }
