@@ -30,6 +30,7 @@ AngelLib 1.0.0 or newer is required.
 `./gradlew build`.
 
 ## Credits
+* The elemental mob icons are pixel art adaptations of [Spark Spirit](https://game-icons.net/1x1/lorc/spark-spirit.html) by Lorc ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).
 * [Retro Damage Indicators](https://github.com/vladmarica/better-ping-display-fabric) (Licensed under [GPLv3](https://www.curseforge.com/minecraft/mc-mods/retro-damage-indicators#license))
 * [GT:NH buildscript](https://github.com/GTNewHorizons/ExampleMod1.7.10)
 
