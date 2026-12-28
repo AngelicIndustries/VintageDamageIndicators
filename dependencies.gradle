@@ -35,16 +35,16 @@
  */
 dependencies {
     testImplementation("junit:junit:4.13.2")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.28:dev")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.35-GTNH:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.38:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.42-GTNH:dev")
     runtimeOnlyNonPublishable("curse.maven:archaicfix-677782:6785842")
     //runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.0.0-alpha25:dev")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:GTNHLib:0.12.21:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:GTNHLib:0.12.27:dev")
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:catalogue-vintage-1465746:8384975")) // 1.0.8-1.7.10
     implementation("industries.angelic.angellib:AngelLib:1.0.4:dev")
     //devOnlyNonPublishable(files("../AngelLib/build/libs/angellib-testerino-dev.jar"))
     // Dashboard's HUD API (client/DashboardHud); 1.0.2 is its usual minimum
-    compileOnly("com.github.GTNewHorizons:Dashboard:1.0.33:api") { transitive = false }
+    compileOnly("com.github.GTNewHorizons:Dashboard:1.0.39:api") { transitive = false }
 
     shadowImplementation("org.joml:joml:1.10.9")
     /* Fixes the mod menu being broken ingame, allows for quick config testing */
@@ -53,8 +53,8 @@ dependencies {
     // Content mods
     compileOnly("org.fentanylsolutions.eyesintheshadows:EyesInTheShadows:0.0.3")
     compileOnly("industries.angelic.nimblespiders:NimbleSpiders:841623a-snapshot:dev")
-    compileOnly("industries.angelic.uraltezauber:UralteZauber:a3d53f4-snapshot:dev") { transitive = false }
-    compileOnly("industries.angelic.mutantcreatures:MutantCreatures:3b154ab-snapshot:dev") { transitive = false }
+    compileOnly("industries.angelic.uraltezauber:UralteZauber:33ee2ad-snapshot:dev") { transitive = false }
+    compileOnly("industries.angelic.mutantcreatures:MutantCreatures:c1b5a76-snapshot:dev") { transitive = false }
     compileOnly(rfg.deobf("curse.maven:mowzies-mobs-250498:2327392")) // 1.2.99
     compileOnly(rfg.deobf("curse.maven:special-mobs-59968:7581890"))
     //runtimeOnlyNonPublishable(rfg.deobf("curse.maven:hardcore-ender-expansion-228015:2316923"))
